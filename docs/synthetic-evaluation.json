@@ -1,0 +1,29 @@
+{
+  "source": "synthetic demo",
+  "model": "forest",
+  "version": "forest-f165a4404390",
+  "observations": 2880,
+  "validation": {
+    "persistence": {
+      "mae": 7.393518518518518,
+      "rmse": 9.194905997143
+    },
+    "linear": {
+      "mae": 6.854166666666667,
+      "rmse": 8.615097643521366
+    },
+    "tree": {
+      "mae": 4.439814814814815,
+      "rmse": 5.8870542215447115
+    },
+    "forest": {
+      "mae": 4.400462962962963,
+      "rmse": 5.645589888150324
+    }
+  },
+  "test": {
+    "mae": 4.337962962962963,
+    "rmse": 5.48778103979566
+  },
+  "testHours": 432
+}

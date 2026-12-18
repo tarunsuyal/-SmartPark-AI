@@ -1,0 +1,53 @@
+name: smartpark
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: smartpark
+      MYSQL_USER: smartpark
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run setup first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run setup first}
+    volumes:
+      - parking_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -usmartpark -p\"$$MYSQL_PASSWORD\" -e 'SELECT 1' smartpark >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 35
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: "jdbc:mysql://mysql:3306/smartpark?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED"
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Run setup first}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run setup first}
+      AI_KEY: ${AI_KEY:?Run setup first}
+      DEMAND_URL: http://demand:8002
+      VISION_URL: http://vision:8001
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL","bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  web:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"
+  vision:
+    profiles: ["ai","vision"]
+    build: ./services/vision
+    environment:
+      AI_KEY: ${AI_KEY}
+  demand:
+    profiles: ["ai","demand"]
+    build: ./services/demand
+    environment:
+      AI_KEY: ${AI_KEY}
+volumes:
+  parking_data:

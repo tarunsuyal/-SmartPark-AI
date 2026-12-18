@@ -1,0 +1,4 @@
+services:
+  demand:
+    volumes:
+      - ./services/demand/artifacts:/app/artifacts:ro

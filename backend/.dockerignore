@@ -1,0 +1,10 @@
+node_modules
+dist
+target
+.env
+.venv
+__pycache__
+.pytest_cache
+*.pt
+*.joblib
+artifacts
